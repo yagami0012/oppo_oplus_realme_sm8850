@@ -235,6 +235,7 @@ jobs:
                    include/linux/mm.h include/linux/mm_types.h include/linux/pagemap.h \
                    include/linux/page-flags.h include/linux/swap.h include/linux/shmem_fs.h \
                    include/linux/huge_mm.h include/linux/rmap.h include/linux/vmstat.h \
+                   include/linux/balloon_compaction.h fs/libfs.c \
                    Makefile; do
             if [ -f "/tmp/vendor/$f" ]; then
               echo "  pin file: $f"
