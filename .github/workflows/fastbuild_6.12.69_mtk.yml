@@ -166,16 +166,21 @@ jobs:
           cd "$GITHUB_WORKSPACE/kernel_workspace/common"
           echo "补丁前: $(awk -F' = ' '/^SUBLEVEL =/{print $2}' Makefile)"
           TOTAL=0
+          REJ_FILES=""
           for v in 59 60 61 62 63 64 65 66 67 68 69; do
             PREV=$((v - 1))
             URL="https://cdn.kernel.org/pub/linux/kernel/v6.x/incr/patch-6.12.${PREV}-${v}.xz"
             LOG="/tmp/apply-6.12.${v}.log"
             aria2c -q -s8 -x8 --allow-overwrite=true -o "patch-6.12.${v}.xz" -d /tmp "$URL"
             xz -dc "/tmp/patch-6.12.${v}.xz" | patch -p1 --forward --no-backup-if-mismatch --reject-file=- > "$LOG" 2>&1 || true
-            N=$(grep -c 'FAILED' "$LOG" 2>/dev/null || echo 0)
+            N=$(grep -c 'FAILED' "$LOG" 2>/dev/null || true)
+            if [ -z "$N" ]; then N=0; fi
             TOTAL=$((TOTAL + N))
             echo "== 6.12.${v}: 失败 hunk ${N}"
-            if [ "$N" -gt 0 ]; then grep -B3 'FAILED' "$LOG" | head -60 || true; fi
+            if [ "$N" -gt 0 ]; then
+              grep -B4 'FAILED' "$LOG" | head -80 || true
+              REJ_FILES="${REJ_FILES} 6.12.${v}: $(grep -B4 'FAILED' "$LOG" | grep -oE 'patching file \S+' | sed 's/patching file //' | sort -u | tr '\n' ' ')"
+            fi
           done
           echo "补丁后: $(awk -F' = ' '/^SUBLEVEL =/{print $2}' Makefile)"
           SUB=$(awk -F' = ' '/^SUBLEVEL =/{print $2}' Makefile)
@@ -183,6 +188,7 @@ jobs:
             echo "### 稳定补丁合并结果"
             echo "- 目标 SUBLEVEL: 69，实际: ${SUB}"
             echo "- 累计失败 hunk: ${TOTAL}"
+            echo "- 失败涉及文件:${REJ_FILES}"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$SUB" != "69" ]; then
             echo "::error::稳定补丁未合到 6.12.69（SUBLEVEL=${SUB}）"
