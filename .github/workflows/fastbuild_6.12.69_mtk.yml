@@ -231,7 +231,11 @@ jobs:
               echo "  skip(不存在): $d"
             fi
           done
-          for f in mm/kasan/common.c include/linux/blkdev.h Makefile; do
+          for f in mm/kasan/common.c include/linux/blkdev.h include/linux/fs.h \
+                   include/linux/mm.h include/linux/mm_types.h include/linux/pagemap.h \
+                   include/linux/page-flags.h include/linux/swap.h include/linux/shmem_fs.h \
+                   include/linux/huge_mm.h include/linux/rmap.h include/linux/vmstat.h \
+                   Makefile; do
             if [ -f "/tmp/vendor/$f" ]; then
               echo "  pin file: $f"
               cp -a "/tmp/vendor/$f" "$f"
@@ -757,7 +761,7 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/CodeQL &
           make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out gki_defconfig &&
           export CC="$(pwd)/cc-wrapper" && export LD="$(pwd)/ld-wrapper" &&
-          make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="$(pwd)/cc-wrapper" LD="$(pwd)/ld-wrapper" OBJCOPY="llvm-objcopy" O=out Image
+          make -k -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="$(pwd)/cc-wrapper" LD="$(pwd)/ld-wrapper" OBJCOPY="llvm-objcopy" O=out Image
           
           # 编译后时间劫持二次校验
           echo "--- 编译后环境时间: $(LD_PRELOAD=$PRELOAD_LIBS date) ---"
