@@ -216,6 +216,36 @@ jobs:
             exit 1
           fi
 
+      - name: 冲突簇回退厂商版（保证簇内版本自洽）
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE/kernel_workspace/common"
+          echo ">>> 按目录整簇回退厂商版（不用 --delete，保留上游新增文件）"
+          for d in fs/f2fs arch/arm64/kernel arch/arm64/include arch/arm64/kvm/hyp/nvhe \
+                   mm block kernel/sched fs/fuse drivers/usb/gadget/udc \
+                   drivers/cpuidle/governors drivers/misc/mei drivers/of net/vmw_vsock rust; do
+            if [ -d "/tmp/vendor/$d" ]; then
+              echo "  pin: $d"
+              rsync -a "/tmp/vendor/$d/" "$d/"
+            else
+              echo "  skip(不存在): $d"
+            fi
+          done
+          for f in mm/kasan/common.c include/linux/blkdev.h Makefile; do
+            if [ -f "/tmp/vendor/$f" ]; then
+              echo "  pin file: $f"
+              cp -a "/tmp/vendor/$f" "$f"
+            fi
+          done
+          sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 69/' Makefile
+          SUB=$(awk -F' = ' '/^SUBLEVEL =/{print $2}' Makefile)
+          echo "最终 SUBLEVEL: ${SUB}"
+          echo "- 冲突簇回退：fs/f2fs, arch/arm64/{kernel,include,kvm/hyp/nvhe}, mm, block, kernel/sched, fs/fuse, drivers/{usb/gadget/udc,cpuidle/governors,misc/mei,of}, net/vmw_vsock, rust；SUBLEVEL=${SUB}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SUB" != "69" ]; then
+            echo "::error::SUBLEVEL 未更新到 69（实际 ${SUB}）"
+            exit 1
+          fi
+
       - name: 配置ccache目录
         run: |
           echo "CCACHE_DIR=$HOME/.ccache_${{ env.KERNEL_VERSION }}.${{ env.SUB_VERSION }}" >> $GITHUB_ENV
