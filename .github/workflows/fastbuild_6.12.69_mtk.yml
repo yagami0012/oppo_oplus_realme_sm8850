@@ -167,7 +167,8 @@ jobs:
           echo "补丁前: $(awk -F' = ' '/^SUBLEVEL =/{print $2}' Makefile)"
           TOTAL=0
           for v in 59 60 61 62 63 64 65 66 67 68 69; do
-            URL="https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.12.${v}.xz"
+            PREV=$((v - 1))
+            URL="https://cdn.kernel.org/pub/linux/kernel/v6.x/incr/patch-6.12.${PREV}-${v}.xz"
             LOG="/tmp/apply-6.12.${v}.log"
             aria2c -q -s8 -x8 --allow-overwrite=true -o "patch-6.12.${v}.xz" -d /tmp "$URL"
             xz -dc "/tmp/patch-6.12.${v}.xz" | patch -p1 --forward --no-backup-if-mismatch --reject-file=- > "$LOG" 2>&1 || true
