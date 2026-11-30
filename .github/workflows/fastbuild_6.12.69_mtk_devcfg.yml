@@ -761,15 +761,12 @@ jobs:
           sudo rm -rf /opt/ghc &
           sudo rm -rf /opt/hostedtoolcache/CodeQL &
           make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out gki_defconfig &&
-          echo "=== 用设备真实配置对齐 ABI ===" &&
-          wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/tools/overlay_device_config.py -O /tmp/overlay_cfg.py &&
+          echo "=== 对齐 task_struct 厂商区大小(ABI) ===" &&
           wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/tools/assert_kernel_config.sh -O /tmp/assert_cfg.sh &&
-          wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/configs/device_PMB110_17.0.0.101.config -O /tmp/device.config &&
-          python3 /tmp/overlay_cfg.py out/.config /tmp/device.config out/.config.new &&
-          mv out/.config.new out/.config &&
-          make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out olddefconfig &&
+          ./scripts/config --file out/.config --set-val GKI_TASK_STRUCT_VENDOR_SIZE_MAX 1024 &&
           ./scripts/config --file out/.config -d VIRTIO_BALLOON -d ZRAM_BACKEND_ZSTD &&
           make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out olddefconfig &&
+          grep -qx 'CONFIG_GKI_TASK_STRUCT_VENDOR_SIZE_MAX=1024' out/.config &&
           ! grep -qE '^CONFIG_(VIRTIO_BALLOON|ZRAM_BACKEND_ZSTD)=' out/.config &&
           bash /tmp/assert_cfg.sh out/.config ||
           { echo '配置对齐/断言失败，中止构建'; exit 1; }
