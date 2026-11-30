@@ -762,10 +762,14 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/CodeQL &
           make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out gki_defconfig &&
           echo "=== 用设备真实配置对齐 ABI ===" &&
-          python3 "$GITHUB_WORKSPACE/tools/overlay_device_config.py" out/.config "$GITHUB_WORKSPACE/configs/device_PMB110_17.0.0.101.config" out/.config.new &&
+          wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/tools/overlay_device_config.py -O /tmp/overlay_cfg.py &&
+          wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/tools/assert_kernel_config.sh -O /tmp/assert_cfg.sh &&
+          wget -q https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/configs/device_PMB110_17.0.0.101.config -O /tmp/device.config &&
+          python3 /tmp/overlay_cfg.py out/.config /tmp/device.config out/.config.new &&
           mv out/.config.new out/.config &&
           make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="clang" LD="ld.lld" OBJCOPY="llvm-objcopy" O=out olddefconfig &&
-          bash "$GITHUB_WORKSPACE/tools/assert_kernel_config.sh" out/.config &&
+          bash /tmp/assert_cfg.sh out/.config ||
+          { echo '配置对齐/断言失败，中止构建'; exit 1; }
           export CC="$(pwd)/cc-wrapper" && export LD="$(pwd)/ld-wrapper" &&
           make -k -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="$(pwd)/cc-wrapper" LD="$(pwd)/ld-wrapper" OBJCOPY="llvm-objcopy" O=out Image
           
