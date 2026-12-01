@@ -14,20 +14,15 @@ rm -f "$KDIR/kernel/sched/oplus_sched_ext/install_into_kernel.sh"
 grep -q "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" || \
   echo 'obj-$(CONFIG_OPLUS_HMBIRD_SCHED_EXT) += oplus_sched_ext/' >> "$KDIR/kernel/sched/Makefile"
 
-# 注意：内核树里没有 kernel/sched/Kconfig，必须挂到 init/Kconfig（被顶层 Kconfig source）
+# 内核树里没有 kernel/sched/Kconfig，必须挂到 init/Kconfig（被顶层 Kconfig source）
 grep -q "oplus_sched_ext/Kconfig" "$KDIR/init/Kconfig" || \
   echo 'source "kernel/sched/oplus_sched_ext/Kconfig"' >> "$KDIR/init/Kconfig"
 
 CFG="$KDIR/arch/arm64/configs/gki_defconfig"
-grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || \
-  echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
-fi
-# 加大内核日志缓冲，让开机日志能活到 adb 连上
-if ! grep -q "CONFIG_LOG_BUF_SHIFT" "$CFG"; then
-  echo "CONFIG_LOG_BUF_SHIFT=23" >> "$CFG"
-fi
-if false; then
+grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
+# 加大内核日志缓冲（8MB），让开机日志能活到 adb 连上来
+grep -q "CONFIG_LOG_BUF_SHIFT" "$CFG" || echo "CONFIG_LOG_BUF_SHIFT=23" >> "$CFG"
 
 echo "== oplus_sched_ext 已挂入 $KDIR"
 grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/init/Kconfig" || true
-grep -n "OPLUS_HMBIRD_SCHED_EXT" "$CFG" || true
+grep -n "OPLUS_HMBIRD_SCHED_EXT\|LOG_BUF_SHIFT" "$CFG" || true
