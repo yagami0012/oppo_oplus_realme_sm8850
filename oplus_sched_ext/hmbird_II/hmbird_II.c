@@ -810,7 +810,8 @@ int hmbird_II_init(void)
 {
 	hmbird_build_clusters();
 	hmbird_kick_cpus_work_init();
-	hmbird_sysctl_init();
+	/* built-in: sysctl 归厂商模块 */
+	if (0) hmbird_sysctl_init();
 	hmbird_freqgov_init();
 	hmbird_shadow_tick_init();
 	critical_task_monitor_init();

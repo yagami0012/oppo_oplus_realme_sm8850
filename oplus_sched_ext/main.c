@@ -46,10 +46,12 @@ static int __init hmbird_common_init(void)
 	pre_hmbird_kfunc_register();
 	hmbird_kfunc_register();
 	hmbird_kfunc_register_extra();
-	pr_err("hmbird: [init] common_sysctl=%d\n", hmbird_common_sysctl_init());
+	/* built-in 模式：sysctl 让给厂商模块，避免注册冲突触发它的清理逻辑 */
+	if (0) hmbird_common_sysctl_init();
 	pr_err("hmbird: [init] II_init=%d\n", hmbird_II_init());
 	pr_err("hmbird: [init] cam_init=%d\n", hmbird_CameraScene_init());
-	hmbird_dfx_init();
+	/* built-in 模式：/proc/oplus_hmbird 让给厂商模块 */
+	/* hmbird_dfx_init(); */
 	hmbird_minidump_init();
 	return 0;
 }

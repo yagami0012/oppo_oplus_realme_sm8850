@@ -23,7 +23,8 @@
 
 int hmbird_CameraScene_init(void)
 {
-	hmbird_CameraScene_sysctl_init();
+	/* built-in: sysctl 归厂商模块 */
+	if (0) hmbird_CameraScene_sysctl_init();
 	return 0;
 }
 
