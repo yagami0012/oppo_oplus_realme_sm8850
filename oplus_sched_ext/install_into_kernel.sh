@@ -14,13 +14,14 @@ rm -f "$KDIR/kernel/sched/oplus_sched_ext/install_into_kernel.sh"
 grep -q "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" || \
   echo 'obj-$(CONFIG_OPLUS_HMBIRD_SCHED_EXT) += oplus_sched_ext/' >> "$KDIR/kernel/sched/Makefile"
 
-grep -q "oplus_sched_ext/Kconfig" "$KDIR/kernel/sched/Kconfig" || \
-  echo 'source "kernel/sched/oplus_sched_ext/Kconfig"' >> "$KDIR/kernel/sched/Kconfig"
+# 注意：内核树里没有 kernel/sched/Kconfig，必须挂到 init/Kconfig（被顶层 Kconfig source）
+grep -q "oplus_sched_ext/Kconfig" "$KDIR/init/Kconfig" || \
+  echo 'source "kernel/sched/oplus_sched_ext/Kconfig"' >> "$KDIR/init/Kconfig"
 
 CFG="$KDIR/arch/arm64/configs/gki_defconfig"
 grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || \
   echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
 
 echo "== oplus_sched_ext 已挂入 $KDIR"
-grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/kernel/sched/Kconfig" || true
+grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/init/Kconfig" || true
 grep -n "OPLUS_HMBIRD_SCHED_EXT" "$CFG" || true
