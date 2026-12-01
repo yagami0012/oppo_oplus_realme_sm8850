@@ -20,6 +20,9 @@ grep -q "oplus_sched_ext/Kconfig" "$KDIR/init/Kconfig" || \
 
 CFG="$KDIR/arch/arm64/configs/gki_defconfig"
 grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
+# 关掉模块 BTF 注册：厂商 .ko 的 split BTF 引用的是原厂 vmlinux type id，
+# 和我们自编内核的 BTF 不一致 → libbpf 解析 struct_ops 成员类型时报 -22。
+grep -q "DEBUG_INFO_BTF_MODULES" "$CFG" || echo "# CONFIG_DEBUG_INFO_BTF_MODULES is not set" >> "$CFG"
 # 加大内核日志缓冲（8MB），让开机日志能活到 adb 连上来
 grep -q "CONFIG_LOG_BUF_SHIFT" "$CFG" || echo "CONFIG_LOG_BUF_SHIFT=23" >> "$CFG"
 
