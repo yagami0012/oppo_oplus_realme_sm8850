@@ -148,6 +148,7 @@ static struct ctl_table_header *hdr;
 int hmbird_common_sysctl_init(void)
 {
 	hdr = register_sysctl("hmbird/common", hmbird_common_table);
+	pr_err("hmbird: [sysctl-COMMON] %s hdr=%px\n", "hmbird/common", hdr);
 
 	kmemleak_not_leak(hdr);
 	return 0;

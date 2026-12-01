@@ -1252,6 +1252,7 @@ int hmbird_sysctl_init(void)
 		freq_policy[i] = DEFAULT_FREQ_POLICY;
 	}
 	hdr = register_sysctl("hmbird_II", hmbird_table);
+	pr_err("hmbird: [sysctl-II] %s hdr=%px\n", "hmbird_II", hdr);
 
 	kmemleak_not_leak(hdr);
 	return 0;

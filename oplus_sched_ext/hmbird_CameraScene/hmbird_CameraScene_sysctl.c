@@ -287,6 +287,7 @@ int hmbird_CameraScene_sysctl_init(void)
 	camera_boost_init();
 
 	hdr = register_sysctl("hmbird_Camera", hmbird_Camera_table);
+	pr_err("hmbird: [sysctl-CAM] %s hdr=%px\n", "hmbird_Camera", hdr);
 
 	kmemleak_not_leak(hdr);
 	return 0;

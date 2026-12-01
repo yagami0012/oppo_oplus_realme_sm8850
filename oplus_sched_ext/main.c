@@ -33,6 +33,7 @@ int hmbird_common_lookup_symbols(void) { return 0; }
 int hmbird_prepare_and_check(void);
 static int __init hmbird_common_init(void)
 {
+	pr_err("hmbird: [init] enter, config_type=%d (HMBIRD_EXT=%d)\n", get_hmbird_config_type(), HMBIRD_EXT);
 	if (hmbird_prepare_and_check() < 0) {
 		pr_err("hmbird: sched_ext[init] hmbird_prepare_and_check failed\n");
 		return 0;
@@ -45,9 +46,9 @@ static int __init hmbird_common_init(void)
 	pre_hmbird_kfunc_register();
 	hmbird_kfunc_register();
 	hmbird_kfunc_register_extra();
-	hmbird_common_sysctl_init();
-	hmbird_II_init();
-	hmbird_CameraScene_init();
+	pr_err("hmbird: [init] common_sysctl=%d\n", hmbird_common_sysctl_init());
+	pr_err("hmbird: [init] II_init=%d\n", hmbird_II_init());
+	pr_err("hmbird: [init] cam_init=%d\n", hmbird_CameraScene_init());
 	hmbird_dfx_init();
 	hmbird_minidump_init();
 	return 0;

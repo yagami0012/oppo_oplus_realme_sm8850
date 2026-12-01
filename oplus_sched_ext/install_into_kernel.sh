@@ -21,6 +21,12 @@ grep -q "oplus_sched_ext/Kconfig" "$KDIR/init/Kconfig" || \
 CFG="$KDIR/arch/arm64/configs/gki_defconfig"
 grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || \
   echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
+fi
+# 加大内核日志缓冲，让开机日志能活到 adb 连上
+if ! grep -q "CONFIG_LOG_BUF_SHIFT" "$CFG"; then
+  echo "CONFIG_LOG_BUF_SHIFT=23" >> "$CFG"
+fi
+if false; then
 
 echo "== oplus_sched_ext 已挂入 $KDIR"
 grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/init/Kconfig" || true
