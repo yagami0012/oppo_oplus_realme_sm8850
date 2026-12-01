@@ -2,7 +2,7 @@
 config OPLUS_HMBIRD_SCHED_EXT
 	tristate "OPLUS hmbird sched_ext (vendor port, lite)"
 	depends on SCHED_CLASS_EXT && BPF_SYSCALL && DEBUG_INFO_BTF
-	default m
+	default y
 	help
 	  把 OPPO 风驰（hmbird）的 sched_ext 模块源码编进自编内核树。
 	  编成模块时模块 BTF 与 vmlinux BTF 同源，厂商 BPF 场景对象需要的

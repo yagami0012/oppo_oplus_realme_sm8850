@@ -19,7 +19,7 @@ grep -q "oplus_sched_ext/Kconfig" "$KDIR/kernel/sched/Kconfig" || \
 
 CFG="$KDIR/arch/arm64/configs/gki_defconfig"
 grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || \
-  echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=m" >> "$CFG"
+  echo "CONFIG_OPLUS_HMBIRD_SCHED_EXT=y" >> "$CFG"
 
 echo "== oplus_sched_ext 已挂入 $KDIR"
 grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/kernel/sched/Kconfig" || true
