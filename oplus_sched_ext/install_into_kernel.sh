@@ -23,6 +23,8 @@ grep -q "CONFIG_OPLUS_HMBIRD_SCHED_EXT" "$CFG" || echo "CONFIG_OPLUS_HMBIRD_SCHE
 # 加大内核日志缓冲（8MB），让开机日志能活到 adb 连上来
 grep -q "CONFIG_LOG_BUF_SHIFT" "$CFG" || echo "CONFIG_LOG_BUF_SHIFT=23" >> "$CFG"
 
+python3 "$KDIR/kernel/sched/oplus_sched_ext/patch_verifier_dump.py" "$KDIR" || echo "!! verifier dump patch failed"
+
 echo "== oplus_sched_ext 已挂入 $KDIR"
 grep -n "oplus_sched_ext" "$KDIR/kernel/sched/Makefile" "$KDIR/init/Kconfig" || true
 grep -n "OPLUS_HMBIRD_SCHED_EXT\|LOG_BUF_SHIFT" "$CFG" || true
