@@ -1,5 +1,5 @@
 #include <linux/tick.h>
-#include <kernel/time/tick-sched.h>
+#include "../../../time/tick-sched.h"
 #include <trace/hooks/sched.h>
 #include "../../sched.h"
 #include "hmbird_II.h"
