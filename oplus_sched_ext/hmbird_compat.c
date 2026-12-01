@@ -4,8 +4,12 @@
 #include <linux/module.h>
 #include "hmbird_compat.h"
 
+/*
+ * 注意：不能 EXPORT_SYMBOL —— oplus_bsp_sched_assist.ko 自己也导出这个符号，
+ * 内核里再导出一次会让它的 insmod 报 "exports duplicate symbol ... (owned by kernel)"，
+ * 而 init 因为必需模块加载失败直接 panic（实测 2026-12-01 开不了机）。
+ */
 bool global_sched_assist_enabled;
-EXPORT_SYMBOL_GPL(global_sched_assist_enabled);
 
 /* ---- sched_assist(oplus_bsp_sched_assist.ko) 侧符号的降级桩 ---- */
 unsigned int g_opt_enable;
