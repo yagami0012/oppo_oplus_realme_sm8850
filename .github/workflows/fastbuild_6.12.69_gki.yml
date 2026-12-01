@@ -336,6 +336,14 @@ jobs:
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/lz4kd.patch
           patch -p1 -F 3 < lz4kd.patch || true
           
+      - name: 注入 oplus_sched_ext（风驰 hmbird，D1 实验）
+        run: |
+          cd kernel_workspace
+          git clone --depth=1 https://github.com/$GITHUB_REPOSITORY.git -b $GITHUB_REF_NAME oplsrc
+          bash ./oplsrc/oplus_sched_ext/install_into_kernel.sh ./common
+          echo "---- 已挂入的源文件 ----"
+          ls -R ./common/kernel/sched/oplus_sched_ext | head -40
+
       - name: 添加SUSFS 配置项
         if: inputs.susfs_enable
         run: |
