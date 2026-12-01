@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""把 BPF verifier 日志在 prog load 失败时打到 dmesg（仅调试用）"""
-import sys, re
-path = sys.argv[1] + "/kernel/bpf/syscall.c"
-src = open(path).read()
-if "BPFLOG:" in src:
-    print("already patched"); raise SystemExit(0)
-anchor = "\terr = bpf_check(&prog, attr, uattrs, &token);\n\tif (err < 0) {\n"
-if anchor not in src:
-    print("!! anchor not found", file=sys.stderr); raise SystemExit(1)
-inject = anchor + (
-"\t\t/* DEBUG: dump verifier log to dmesg so we can see why load fails */\n"
-"\t\tif (attr->log_level && attr->log_buf && attr->log_size) {\n"
-"\t\t\tu32 __n = attr->log_size > (1u << 20) ? (1u << 20) : attr->log_size;\n"
-"\t\t\tchar *__lb = kvmalloc(__n + 1, GFP_KERNEL);\n"
-"\t\t\tif (__lb && !copy_from_user(__lb, u64_to_user_ptr(attr->log_buf), __n)) {\n"
-"\t\t\t\t__lb[__n] = 0;\n"
-"\t\t\t\tpr_err(\"BPFLOG: %s\\n\", __lb);\n"
-"\t\t\t}\n"
-"\t\t\tkvfree(__lb);\n"
-"\t\t}\n"
-)
-src = src.replace(anchor, inject, 1)
-open(path, "w").write(src)
-print("patched bpf_check error path")
+"""强制 verifier 打开 verbose，并把每条日志打到 dmesg（调试用）"""
+import sys
+kd = sys.argv[1]
+# 1) verifier.c: 强制 log level = 1
+p = kd + "/kernel/bpf/verifier.c"
+s = open(p).read()
+old = "ret = bpf_vlog_init(&env->log, attr->log_level,"
+if "BPFLOG_FORCE" not in s:
+    new = "ret = bpf_vlog_init(&env->log, attr->log_level ? attr->log_level : 1, /* BPFLOG_FORCE */"
+    if old not in s:
+        print("!! verifier anchor missing", file=sys.stderr); sys.exit(1)
+    s = s.replace(old, new, 1)
+    open(p, "w").write(s)
+    print("patched verifier.c")
+# 2) log.c: 每条 verbose 输出打到 dmesg
+p = kd + "/kernel/bpf/log.c"
+s = open(p).read()
+if "BPFLOG:" not in s:
+    old = "\tn = vscnprintf(log->kbuf, BPF_VERIFIER_TMP_LOG_SIZE, fmt, args);"
+    if old not in s:
+        print("!! log anchor missing", file=sys.stderr); sys.exit(1)
+    s = s.replace(old, old + "\n\tpr_err(\"BPFLOG: %s\", log->kbuf);", 1)
+    open(p, "w").write(s)
+    print("patched log.c")
