@@ -58,27 +58,10 @@ static inline bool test_task_is_fair(struct task_struct *p)
 	return true;
 }
 
-static inline int task_prio_type(struct task_struct *p)
-{
-	(void)p;
-	return 0;
-}
-
-static inline bool locking_protect_enable(void)
-{
-	return false;
-}
-
 static inline bool test_task_ux(struct task_struct *p)
 {
 	(void)p;
 	return false;
-}
-
-static inline void hmbird_update_ux_state(struct task_struct *p, int state)
-{
-	(void)p;
-	(void)state;
 }
 
 #endif /* _HMBIRD_COMPAT_H_ */
