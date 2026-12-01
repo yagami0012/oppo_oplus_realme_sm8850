@@ -6,6 +6,7 @@
 #define _HMBIRD_II_FREQGOV_H_
 
 #include <linux/cpufreq.h>
+#include <linux/kthread.h>
 #include <uapi/linux/sched/types.h>
 #include "hmbird_II_bpf.h"
 #include "hmbird_II.h"
