@@ -18,7 +18,9 @@
 #include <linux/tracepoint.h>
 #include <linux/sched.h>
 #include <linux/string.h>
-#include "../../sched.h"
+
+struct rq;
+struct scx_dispatch_q;
 
 TRACE_EVENT(hmbird_dispatch_enqueue_locked,
 	TP_PROTO(struct scx_dispatch_q *dsq, struct task_struct *p),
