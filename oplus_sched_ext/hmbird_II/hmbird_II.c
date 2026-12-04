@@ -355,13 +355,26 @@ static void android_vh_scx_task_switch_finish_handler(void *unused, struct task_
 	}
 }
 
+/*
+ * 端口开关：本端口 oplus_task_struct / get_oplus_ext_entity 恒为 NULL，
+ * scx 恒为 NULL，原厂「备份 → 接管迁移 → 回填」闭环无法成立。
+ * 置 1：本钩子直接返回，让内核走标准 set_cpus_allowed 流程；
+ * 置 0：保留原厂逻辑（补齐私有结构/实体移植后再切回）。
+ */
+#define HMBIRD_PORT_STUB_AFFINITY 1
+
 static void trace_set_cpus_allowed_common(void *unused, struct task_struct *p, struct affinity_context *ctx, int *done)
 {
-	struct scx_entity *scx;
 
 	if (hmbird_enable != HMBIRD_II_SCENE)
 		return;
 
+#if HMBIRD_PORT_STUB_AFFINITY
+	return;	/* 端口：不接管 set_cpus_allowed，避免 *done=1 丢弃内核的标准处理 */
+#endif
+
+#if !HMBIRD_PORT_STUB_AFFINITY
+	struct scx_entity *scx;
 	*done = 1;
 	if (ctx->flags & (SCA_MIGRATE_ENABLE | SCA_MIGRATE_DISABLE)) {
 		p->cpus_ptr = ctx->new_mask;
@@ -405,6 +418,7 @@ static void trace_set_cpus_allowed_common(void *unused, struct task_struct *p, s
 		if (ctx->flags & SCA_USER)
 			swap(p->user_cpus_ptr, ctx->user_mask);
 	}
+#endif
 }
 
 static inline int task_specific_type(struct task_struct *p, bool is_ext)
