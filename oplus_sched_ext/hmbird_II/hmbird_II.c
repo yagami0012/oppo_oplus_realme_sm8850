@@ -363,6 +363,11 @@ static void android_vh_scx_task_switch_finish_handler(void *unused, struct task_
  */
 #define HMBIRD_PORT_STUB_AFFINITY 1
 
+/* 端口让位开关：内置版不注册 hmbird cpufreq governor（决策链依赖恒 NULL 的私有结构，
+   实测会把大核压在低频），让厂商模块或系统默认 governor 接管。
+   置 0 可恢复原厂行为。 */
+#define HMBIRD_PORT_STUB_FREQGOV 1
+
 static void trace_set_cpus_allowed_common(void *unused, struct task_struct *p, struct affinity_context *ctx, int *done)
 {
 
@@ -826,7 +831,11 @@ int hmbird_II_init(void)
 	hmbird_kick_cpus_work_init();
 	/* built-in: sysctl 归厂商模块 */
 	if (0) hmbird_sysctl_init();
+#if HMBIRD_PORT_STUB_FREQGOV
+	pr_info("hmbird: [init] freqgov skipped (port stub: 让位给厂商/系统 governor)\n");
+#else
 	hmbird_freqgov_init();
+#endif
 	hmbird_shadow_tick_init();
 	critical_task_monitor_init();
 	hmbird_freq_qos_request_init();
