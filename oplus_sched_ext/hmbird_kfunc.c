@@ -296,17 +296,33 @@ __bpf_kfunc void hb_bpf_get_topapp_boost_tbl(int *enable, struct topapp_boost_ct
 	hmbird_get_topapp_boost_tbl(enable, tbc);
 }
 
+/* 端口开关：场景只加载/汇报，不接管调度。
+   hmbird 的 vendor hook 全部依赖 hmbird_enable == HMBIRD_II_SCENE 才介入，
+   移植层的 oplus_task_struct/scx_entity 恒为 NULL，介入后决策不可靠（实测掉帧）。
+   置 1：init(true) 也被忽略，hmbird_enable 恒为 0，hook 全走 early return；
+   置 0：恢复原厂行为。 */
+#define HMBIRD_PORT_STUB_SCENE 1
+
 __bpf_kfunc void hb_bpf_hmbird_II_init_deinit(bool init)
 {
+#if HMBIRD_PORT_STUB_SCENE
+	pr_info("hmbird: [port] hmbird_II init_deinit(%d) -> scene stub, hmbird_enable kept 0\n", init);
+	hmbird_enable = 0;
+#else
 	if (init) {
 		hmbird_enable = HMBIRD_II_SCENE;
 	} else {
 		hmbird_enable = 0;
 	}
+#endif
 }
 
 __bpf_kfunc void hb_bpf_multimedia_init_deinit(bool init)
 {
+#if HMBIRD_PORT_STUB_SCENE
+	pr_info("hmbird: [port] multimedia init_deinit(%d) -> scene stub, hmbird_enable kept 0\n", init);
+	hmbird_enable = 0;
+#else
 	if (init) {
 		cpu_rq(0)->scx.flags |= SCX_RQ_BYPASS_HOOK;
 		hmbird_enable = MULTIMEDIA_SCENE;
@@ -314,6 +330,7 @@ __bpf_kfunc void hb_bpf_multimedia_init_deinit(bool init)
 		hmbird_enable = 0;
 		cpu_rq(0)->scx.flags &= ~SCX_RQ_BYPASS_HOOK;
 	}
+#endif
 }
 
 __bpf_kfunc unsigned long hb_bpf_check_pipeline_delayed(void)
