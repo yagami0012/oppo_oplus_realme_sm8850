@@ -744,6 +744,11 @@ static void manager_notify_irq_workfn(struct irq_work *work)
 void notify_gpa_exit_hmbird(void)
 {
 	bool need_queue = false;
+
+	/* 端口未初始化 dfx（g_gpa_hb 恒为 NULL），热路径 kfunc 必须防御 */
+	if (unlikely(!g_gpa_hb))
+		return;
+
 	pid_t pid = READ_ONCE(g_gpa_hb->pid);
 
 	if (pid > 0 &&
@@ -757,6 +762,11 @@ void notify_gpa_exit_hmbird(void)
 void notify_manager_exit(void)
 {
 	bool need_queue = false;
+
+	/* 端口未初始化 dfx（g_manager_hb 恒为 NULL），热路径 kfunc 必须防御 */
+	if (unlikely(!g_manager_hb))
+		return;
+
 	pid_t pid = READ_ONCE(g_manager_hb->pid);
 
 	if (pid > 0 &&

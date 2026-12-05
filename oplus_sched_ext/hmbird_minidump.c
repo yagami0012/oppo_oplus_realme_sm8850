@@ -216,6 +216,10 @@ static void get_ko_hmbird_snapshot(struct ko_panic_snapshot_t *pnc)
 static int dsq_snap_cnt = 0;
 inline void bpf_snapshot_misc_update(int nr_dsq, int nr_aval_clus)
 {
+	/* 端口 minidump 可能未初始化成功（md_info 可能为 NULL），热路径 kfunc 必须防御 */
+	if (unlikely(!md_info))
+		return;
+
 	struct bpf_panic_snapshot_t *snap = &md_info->bpf_dump.snap;
 
 	if (nr_dsq > MAX_NR_DSQS_MD) {
@@ -230,6 +234,10 @@ inline void bpf_snapshot_misc_update(int nr_dsq, int nr_aval_clus)
 
 inline void bpf_snapshot_dsq_update(u64 easy_dsq_id, u64 runnable_at, u64 dsq_timeout)
 {
+	/* 端口 minidump 可能未初始化成功（md_info 可能为 NULL），热路径 kfunc 必须防御 */
+	if (unlikely(!md_info))
+		return;
+
 	struct bpf_panic_snapshot_t *snap = &md_info->bpf_dump.snap;
 
 	if (dsq_snap_cnt >= MAX_NR_DSQS_MD || dsq_snap_cnt < 0) {
